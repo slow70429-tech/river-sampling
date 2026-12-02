@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>河川採樣助手 V7.2</title>
+<title>河川採樣助手 V7.3</title>
 <meta name="theme-color" content="#0f172a">
 <style>
 *{box-sizing:border-box}
@@ -147,7 +147,7 @@ label[for="width"]{font-size:22px;color:#e2e8f0;margin-bottom:8px}
 <body>
 <main class="app">
   <div class="header">
-    <h1>河川採樣助手 V7.2</h1>
+    <h1>河川採樣助手 V7.3</h1>
     <div class="badge">一頁版</div>
   </div>
 
@@ -155,7 +155,7 @@ label[for="width"]{font-size:22px;color:#e2e8f0;margin-bottom:8px}
     <div class="top">
       <div>
         <label for="width">河寬 m</label>
-        <input id="width" type="number" inputmode="decimal" min="0" step="0.1" placeholder="25.6">
+        <input id="width" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25.60">
       </div>
       <div>
         <label>採樣方式</label>
@@ -229,7 +229,6 @@ const ids=["left","mid","right"];
 const zh={left:"左岸",mid:"中央",right:"右岸"};
 function num(v){return parseFloat(v)}
 function ok(x){return Number.isFinite(x)&&x>0}
-function f1(x){return Number.isFinite(x)?(Math.round(x*10)/10).toFixed(1):"—"}
 function f2(x){return Number.isFinite(x)?(Math.round(x*100)/100).toFixed(2):"—"}
 
 function rule(cm){
@@ -249,11 +248,11 @@ function renderRows(el, arr){
 function calc(){
   const w=num($("width").value), valid=ok(w), three=valid&&w>6;
   $("mode").textContent=!valid?"—":(three?"三點":"中央");
-  $("endWidth").textContent=valid?f1(w)+"m":"—";
+  $("endWidth").textContent=valid?f2(w)+"m":"—";
   const p={left:valid?w/4:NaN, mid:valid?w/2:NaN, right:valid?w*3/4:NaN};
 
   ids.forEach(id=>{
-    const t=f1(p[id])+" m";
+    const t=f2(p[id])+" m";
     $(id+"Pos").textContent=t;
     $(id+"LinePos").textContent=t;
   });
@@ -270,7 +269,7 @@ function calc(){
     $(id+"Warn").textContent=r.warn;
     if(active.includes(id)){
       const depth=ok(cm)?`${cm}cm（${f2(cm/100)}m）`:"—";
-      out.push(`<b>${zh[id]}</b>：位置 ${f1(p[id])}m｜水深 ${depth}｜採樣 ${r.text}`);
+      out.push(`<b>${zh[id]}</b>：位置 ${f2(p[id])}m｜水深 ${depth}｜採樣 ${r.text}`);
     }
   });
   $("summary").innerHTML=out.join("<br>");
