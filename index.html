@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>河川採樣助手 V7.3</title>
+<title>河川採樣助手 V7.4</title>
 <meta name="theme-color" content="#0f172a">
 <style>
 *{box-sizing:border-box}
@@ -142,15 +142,54 @@ label[for="width"]{font-size:22px;color:#e2e8f0;margin-bottom:8px}
   .col input{font-size:19px}
   .val{font-size:16px}
 }
+
+/* V7.4: sampling quick reference; existing calculator styling and logic retained */
+.tabbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;background:#111827;border:1px solid #334155;border-radius:14px;padding:5px}
+.tabbar button{width:100%;height:45px;font-size:17px;background:transparent;color:#cbd5e1}
+.tabbar button[aria-selected="true"]{background:#164e63;color:#ecfeff;box-shadow:inset 0 0 0 1px #38bdf8}
+button:focus-visible,a:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+[hidden]{display:none!important}
+.special-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.special-card{border:1px solid #334155;border-radius:16px;background:#111827;padding:14px;min-width:0}
+.special-card.primary-card{border-color:#0e7490}
+.special-title{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-weight:950;font-size:20px}
+.special-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#164e63;color:#a5f3fc;font-size:16px}
+.special-key{font-size:17px;font-weight:950;color:#86efac;background:#052e24;border:1px solid #166534;border-radius:10px;padding:9px 10px;margin:0 0 10px;line-height:1.5}
+.special-steps{margin:8px 0;padding-left:22px;font-size:15px;color:#e2e8f0;line-height:1.6}
+.special-steps li+li{margin-top:4px}
+.special-meta{border-top:1px solid #334155;padding-top:8px;margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.5}
+.special-meta a,.special-links a{color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}
+.special-alert{margin:9px 0 0;padding:8px 9px;background:#422006;color:#fde68a;border-radius:9px;font-size:13px;line-height:1.5}
+.special-subtitle{margin:0 0 10px;font-size:16px;font-weight:800;color:#e2e8f0}
+.special-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.special-inputs input{font-size:23px}
+.special-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.special-metrics div{padding:9px 10px;border:1px solid #334155;border-radius:12px;background:#020617;min-width:0}
+.special-metrics small{display:block;color:#cbd5e1;font-size:12px;font-weight:800}
+.special-metrics strong{display:block;color:#7dd3fc;font-size:24px;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.special-metrics .depth-result strong{color:#86efac}
+.special-help{color:#cbd5e1;font-size:13px;line-height:1.5;margin:7px 0 0}
+.special-links{font-size:13px;line-height:1.65;margin:9px 0 0;color:#cbd5e1}
+.special-links summary{cursor:pointer;font-weight:800;color:#e2e8f0}
+.special-links ul{margin:6px 0 0;padding-left:19px}
+.special-section{margin-top:13px}
+.special-section h2{font-size:18px;margin:0 0 8px;color:#e2e8f0}
+@media(max-width:680px){.special-grid{grid-template-columns:1fr}.special-card{padding:12px}.special-title{font-size:19px}.special-steps{font-size:15px}.special-inputs input{font-size:21px}.special-metrics strong{font-size:21px}}
 </style>
 </head>
 <body>
 <main class="app">
   <div class="header">
-    <h1>河川採樣助手 V7.3</h1>
-    <div class="badge">一頁版</div>
+    <h1>河川採樣助手 V7.4</h1>
+    <div class="badge">現場採樣</div>
   </div>
 
+
+  <nav class="tabbar" role="tablist" aria-label="採樣助手功能">
+    <button id="calcTab" type="button" role="tab" aria-selected="true" aria-controls="calcPanel">採樣計算</button>
+    <button id="specialTab" type="button" role="tab" aria-selected="false" aria-controls="specialPanel" tabindex="-1">特殊採樣</button>
+  </nav>
+  <div id="calcPanel" role="tabpanel" aria-labelledby="calcTab">
   <section class="panel">
     <div class="top">
       <div>
@@ -220,6 +259,95 @@ label[for="width"]{font-size:22px;color:#e2e8f0;margin-bottom:8px}
 
   <section class="panel">
     <div class="summary" id="summary">輸入河寬與水深後，自動產生採樣摘要。</div>
+
+  </section>
+  </div>
+  <section id="specialPanel" role="tabpanel" aria-labelledby="specialTab" hidden>
+    <div class="special-grid">
+      <article class="special-card primary-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">DO</span> 溶氧</h2>
+        <div class="special-key">河川中央 · 0.6h · BOD 瓶</div>
+        <p class="special-help">中央 0.6h 為本助手採用的現場 SOP；依實際採樣計畫確認。h 為中央水深，從水面向下量。</p>
+        <div class="special-inputs">
+          <div><label for="specialWidth">河寬 m</label><input id="specialWidth" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25.60"></div>
+          <div><label for="specialDepth">中央水深 cm</label><input id="specialDepth" type="number" inputmode="decimal" min="0" step="1" placeholder="204"></div>
+        </div>
+        <div class="special-metrics" aria-live="polite">
+          <div><small>中央位置（距岸）</small><strong id="doPosition">—</strong></div>
+          <div class="depth-result"><small>水面下 0.6h</small><strong id="doDepth">—</strong><small id="doDepthCm"></small></div>
+        </div>
+        <p class="special-alert" id="doDeep" hidden>採樣深度達 1 m：依 W104 使用深層採水器。</p>
+        <ol class="special-steps">
+          <li>取中央指定深度的單一水樣，不與其他點混合。</li>
+          <li>若不能直接插入電極量測，由採水器緩慢導入 BOD 瓶，宜由瓶底充填，避免曝氣。</li>
+          <li>溶氧水樣優先裝瓶，充滿且確認無氣泡；以校正後電極於現場量測，讀值穩定後記錄。</li>
+        </ol>
+        <div class="special-meta">方法：<a href="https://www.nera.gov.tw/upload/cmNormalFile/2025-12-11/30f30936-9ffc-4820-9c48-c05c5142a5ca/W45552C.pdf" target="_blank" rel="noopener noreferrer">NIEA W455.52C</a>、<a href="https://www.nera.gov.tw/zh-tw/Categoryquery/904.html" target="_blank" rel="noopener noreferrer">W104.52C</a>。如須碘定量法，另依 W422 採樣與固定程序。</div>
+      </article>
+      <article class="special-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">OG</span> 油脂</h2>
+        <div class="special-key">獨立取樣 · 廣口玻璃瓶 · 約 1 L</div>
+        <ol class="special-steps">
+          <li>依採樣計畫選定具代表性的取樣位置；若計畫指定表層，就採表層水，不套用一般分層混樣。</li>
+          <li>使用已適當清潔的專用玻璃瓶直接取樣，不以待採水預洗。</li>
+          <li>取樣時勿使水樣溢出，勿再轉瓶或分裝，留作全量檢驗。</li>
+          <li>若無法在 2 小時內分析，依方法及實驗室程序酸化至 pH &lt; 2，4 ± 2°C 冷藏；按 W505 最長 28 天。</li>
+        </ol>
+        <p class="special-alert">油脂容易附著在容器壁；不要從一般混樣桶倒入油脂瓶。表層／深度應按採樣計畫，不是所有河川一律固定採表面。</p>
+        <div class="special-meta">方法：<a href="https://www.ylepb.gov.tw/df_ufiles/d/%E6%B0%B4%E4%B8%AD%E6%B2%B9%E8%84%82%E6%AA%A2%E6%B8%AC%E6%96%B9%E6%B3%95_%E7%B4%A2%E6%B0%8F%E8%90%83%E5%8F%96%E9%87%8D%E9%87%8F%E6%B3%95%28NIEA_W505.52C%29.pdf" target="_blank" rel="noopener noreferrer">NIEA W505.52C</a>、W102.51C。酸化由受訓人員依核准 SOP 操作。</div>
+      </article>
+      <article class="special-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">EC</span> 大腸桿菌／大腸桿菌群</h2>
+        <div class="special-key">河中央 · 瓶口朝上游 · 無菌單一水樣</div>
+        <ol class="special-steps">
+          <li>面向上游，於河中央用無菌瓶或採樣袋直接取水，讓水緩緩進入。</li>
+          <li>不預洗無菌瓶，不接觸瓶口、內壁或瓶蓋內側，不與其他點混樣。留適當混搖空間。</li>
+          <li>河川水樣至少 100 mL（瓶容量依方法及檢測需求）；若有餘氯，使用適當的硫代硫酸鈉無菌容器。</li>
+          <li>運送維持低於 10°C，勿凍結；實驗室 4 ± 2°C 保存，依所用方法安排檢測。E202.55B／E237.53B 須在 24 小時內完成過濾並開始培養。</li>
+        </ol>
+        <p class="special-alert">每批微生物採樣行程至少 1 件運送空白，現場不開封。</p>
+        <div class="special-meta">方法：<a href="https://www.nera.gov.tw/zh-tw/Categoryquery/904.html" target="_blank" rel="noopener noreferrer">W104.52C</a>、<a href="https://www.nera.gov.tw/zh-tw/Categoryquery/549.html" target="_blank" rel="noopener noreferrer">E202.55B（菌群）</a>、<a href="https://www.nera.gov.tw/upload/old/55d88de8-cc25-48d4-8447-029727fedf34/E23753B.pdf" target="_blank" rel="noopener noreferrer">E237.53B（大腸桿菌／菌群）</a>。</div>
+      </article>
+      <article class="special-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">VOC</span> 揮發性有機物</h2>
+        <div class="special-key">單一水樣 · 40 mL 專用玻璃瓶 · 無氣泡</div>
+        <ol class="special-steps">
+          <li>依計畫選定位置及深度獨立採水，不混樣，以減少逸散。</li>
+          <li>優先裝瓶，用具鐵氟龍墊片的專用玻璃瓶；緩慢充填、密封，檢查無空氣及氣泡。</li>
+          <li>不以待採水預洗；依實際 VOC 檢測方法及實驗室提供的保存瓶、保存劑、避光冷藏規定處理。</li>
+        </ol>
+        <p class="special-alert">品管：每批至少 1 件現場空白及 1 件運送空白；重複使用設備另依 W104 規定確認設備空白。</p>
+        <div class="special-meta">依據：<a href="https://www.nera.gov.tw/zh-tw/Categoryquery/904.html" target="_blank" rel="noopener noreferrer">W104.52C</a>、<a href="https://www.nera.gov.tw/upload/cmNormalFile/2025-12-04/ddd29c9b-000b-48a0-a007-5a68ae9f82b3/W10251C.pdf" target="_blank" rel="noopener noreferrer">W102.51C</a>（實際保存依分析方法）。</div>
+      </article>
+      <article class="special-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">TOC</span> 總有機碳</h2>
+        <div class="special-key">專用褐色玻璃瓶 · 避光 · 無氣泡</div>
+        <ol class="special-steps">
+          <li>取樣位置與是否混樣依計畫及分析方法；避免污染和不必要曝氣。</li>
+          <li>不以待採水預洗；裝瓶後確認無氣泡。</li>
+          <li>依實驗室指定方法保存。W102.51C 表一列出磷酸酸化至 pH &lt; 2、4°C 避光冷藏、14 天。</li>
+        </ol>
+        <div class="special-meta">依據：<a href="https://www.nera.gov.tw/upload/cmNormalFile/2025-12-04/ddd29c9b-000b-48a0-a007-5a68ae9f82b3/W10251C.pdf" target="_blank" rel="noopener noreferrer">W102.51C 表一</a>；採樣瓶及保存方式仍依實際檢測方法。</div>
+      </article>
+      <article class="special-card">
+        <h2 class="special-title"><span class="special-icon" aria-hidden="true">QC</span> 採樣與品管提醒</h2>
+        <div class="special-key">特殊項目獨立確認 · 一般採樣依原計算頁</div>
+        <ul class="special-steps">
+          <li>採樣位置以計畫、核准 SOP 及公告方法為準；先確保作業安全。</li>
+          <li>溶氧及 VOC 優先分裝，避免瓶中殘留氣體。</li>
+          <li>微生物、油脂使用各自的專用容器，不共用一般混樣容器。</li>
+          <li>確認標籤、封條、保存劑、冷藏與應備的品管空白。</li>
+        </ul>
+        <details class="special-links">
+          <summary>官方來源及適用說明</summary>
+          <ul>
+            <li><a href="https://www.nera.gov.tw/zh-tw/Categoryquery/904.html" target="_blank" rel="noopener noreferrer">河川、湖泊及水庫水質採樣方法 W104.52C</a></li>
+            <li><a href="https://www.nera.gov.tw/upload/cmNormalFile/2025-12-04/ddd29c9b-000b-48a0-a007-5a68ae9f82b3/W10251C.pdf" target="_blank" rel="noopener noreferrer">水質檢測方法總則 W102.51C</a></li>
+          </ul>
+          <p>供現場速查；若計畫及個別公告分析方法另有規範，以適用的方法及核准 SOP 為準。</p>
+        </details>
+      </article>
+    </div>
   </section>
 </main>
 
@@ -273,7 +401,35 @@ function calc(){
     }
   });
   $("summary").innerHTML=out.join("<br>");
+  specialCalc();
 }
+
+function specialCalc(){
+  const width=$("width").value,depth=$("midDepth").value;
+  if($("specialWidth").value!==width)$("specialWidth").value=width;
+  if($("specialDepth").value!==depth)$("specialDepth").value=depth;
+  const w=num(width),cm=num(depth);
+  $("doPosition").textContent=ok(w)?f2(w/2)+" m":"—";
+  $("doDepth").textContent=ok(cm)?f2(cm/100*.6)+" m":"—";
+  $("doDepthCm").textContent=ok(cm)?f2(cm*.6)+" cm":"";
+  $("doDeep").hidden=!(ok(cm)&&cm*.6>=100);
+}
+function selectTab(special,focus=false){
+  $("calcPanel").hidden=special; $("specialPanel").hidden=!special;
+  $("calcTab").setAttribute("aria-selected",String(!special));
+  $("specialTab").setAttribute("aria-selected",String(special));
+  $("calcTab").tabIndex=special?-1:0; $("specialTab").tabIndex=special?0:-1;
+  if(focus)$(special?"specialTab":"calcTab").focus();
+}
+$("calcTab").addEventListener("click",()=>selectTab(false));
+$("specialTab").addEventListener("click",()=>selectTab(true));
+["calcTab","specialTab"].forEach(id=>$(id).addEventListener("keydown",e=>{
+  if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){
+    e.preventDefault(); selectTab(e.key==="Home"?false:e.key==="End"?true:id==="calcTab",true);
+  }
+}));
+$("specialWidth").addEventListener("input",()=>{$("width").value=$("specialWidth").value;calc()});
+$("specialDepth").addEventListener("input",()=>{$("midDepth").value=$("specialDepth").value;calc()});
 $("clearBtn").addEventListener("click",()=>{$("width").value="";ids.forEach(id=>$(id+"Depth").value="");calc();});
 $("width").addEventListener("input",calc);
 ids.forEach(id=>$(id+"Depth").addEventListener("input",calc));
